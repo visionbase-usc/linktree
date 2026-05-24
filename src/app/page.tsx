@@ -1,50 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/auth";
+import { readLinks, type LinkItem } from "@/lib/links-store";
 
-type LinkItem = {
-  label: string;
-  sublabel?: string;
-  href: string;
-  external?: boolean;
-};
-
-// TODO: 編輯這些連結。可以隨時新增 / 刪除 / 改順序。
-// 改完 push 到 main 分支 → Vercel 自動重新部署。
-const LINKS: LinkItem[] = [
-  {
-    label: "Official Website",
-    sublabel: "對外形象官網（建置中）",
-    href: "https://github.com/visionbase-usc/VBwebsite",
-    external: true,
-  },
-  {
-    label: "GitHub",
-    sublabel: "github.com/visionbase-usc",
-    href: "https://github.com/visionbase-usc",
-    external: true,
-  },
-  {
-    label: "Instagram",
-    sublabel: "@visionbase.usc",
-    href: "https://instagram.com/",
-    external: true,
-  },
-  {
-    label: "Discord",
-    sublabel: "實驗室公開頻道",
-    href: "https://discord.com/",
-    external: true,
-  },
-  {
-    label: "Email",
-    sublabel: "visionbase@usc.edu.tw",
-    href: "mailto:visionbase@usc.edu.tw",
-  },
-];
+export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const session = await auth();
+  const [session, links] = await Promise.all([auth(), readLinks()]);
   const isMember = !!session?.user;
 
   return (
@@ -56,7 +18,7 @@ export default async function Page() {
             href="/members"
             className="rounded-md border border-vb-hairline px-3 py-1.5 text-xs text-vb-muted transition-colors hover:border-vb-white hover:text-vb-white"
           >
-            Members →
+            Edit →
           </Link>
         ) : (
           <Link
@@ -98,8 +60,8 @@ export default async function Page() {
 
       {/* Links */}
       <nav aria-label="Links" className="flex flex-col gap-3">
-        {LINKS.map((link) => (
-          <LinkRow key={link.label} {...link} />
+        {links.map((link) => (
+          <LinkRow key={link.id} {...link} />
         ))}
       </nav>
 
@@ -112,7 +74,8 @@ export default async function Page() {
   );
 }
 
-function LinkRow({ label, sublabel, href, external }: LinkItem) {
+function LinkRow({ label, sublabel, href }: LinkItem) {
+  const external = !href.startsWith("mailto:") && !href.startsWith("/");
   return (
     <a
       href={href}

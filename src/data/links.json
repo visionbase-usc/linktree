@@ -1,0 +1,34 @@
+{
+  "links": [
+    {
+      "id": "official-website",
+      "label": "Official Website",
+      "sublabel": "對外形象官網（建置中）",
+      "href": "https://github.com/visionbase-usc/VBwebsite"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "sublabel": "github.com/visionbase-usc",
+      "href": "https://github.com/visionbase-usc"
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "sublabel": "@visionbase.usc",
+      "href": "https://instagram.com/"
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "sublabel": "實驗室公開頻道",
+      "href": "https://discord.com/"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "sublabel": "visionbase@usc.edu.tw",
+      "href": "mailto:visionbase@usc.edu.tw"
+    }
+  ]
+}

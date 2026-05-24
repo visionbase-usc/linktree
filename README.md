@@ -1,11 +1,14 @@
 # linktree
 
-VISION BASE Lab 的對外連結首頁 + 內部會員區。
+VISION BASE Lab 的對外連結首頁 + 線上編輯器。
 
-- **`/`** — 公開 linktree（任何人都看得到）
-- **`/members`** — 內部會員區（要 Google 登入，限白名單 email）
+- **`/`** — 公開 linktree（任何人都看得到，從 `src/data/links.json` 讀）
+- **`/login`** — Google 登入頁
+- **`/members`** — 編輯器（登入後直接加 / 刪 / 改 / 排序連結）
 
-Next.js 16 + Tailwind v4 + Auth.js v5（Google provider）。套用 VB 品牌深色主題。
+連結存檔流程：編輯器存檔 → Server Action 透過 GitHub API commit 更新 `src/data/links.json` → Vercel 偵測到 push → 30 秒內公開頁面更新。
+
+Next.js 16 + Tailwind v4 + Auth.js v5（Google provider，email 白名單）。套用 VB 品牌深色主題。
 
 部署：[Vercel](https://vercel.com)
 原始碼：[`visionbase-usc/linktree`](https://github.com/visionbase-usc/linktree)（私人）
@@ -14,24 +17,27 @@ Next.js 16 + Tailwind v4 + Auth.js v5（Google provider）。套用 VB 品牌深
 
 ## 怎麼修改連結
 
-### 公開首頁的連結
-[`src/app/page.tsx`](src/app/page.tsx) 第 14 行附近的 `LINKS` 陣列。
+### 方法 A：用線上編輯器（推薦）
+1. 去 `/login` 用白名單 Google 帳號登入
+2. 自動跳到 `/members`
+3. 表單裡加 / 刪 / 改 / ↑↓ 排序
+4. 按 **Save** → 自動 commit 到 GitHub → Vercel 重新部署 → 30 秒內公開頁更新
 
-### 會員區的連結
-[`src/app/members/page.tsx`](src/app/members/page.tsx) 的 `MEMBER_LINKS` 陣列。
-
-兩邊都是同樣的物件結構：
-
-```tsx
+### 方法 B：直接編 JSON
+直接編輯 [`src/data/links.json`](src/data/links.json)：
+```json
 {
-  label: "顯示名稱",
-  sublabel: "副標（可省略）",
-  href: "https://...",
-  external: true,    // 外連加 target="_blank"
+  "links": [
+    {
+      "id": "official-website",
+      "label": "Official Website",
+      "sublabel": "對外形象官網（建置中）",
+      "href": "https://github.com/visionbase-usc/VBwebsite"
+    }
+  ]
 }
 ```
-
-存檔 → push 到 main → Vercel 30 秒內重新部署。
+`id` 任意但要唯一；`sublabel` 可省略。push 到 main → 部署。
 
 ---
 
@@ -103,13 +109,27 @@ ALLOWED_EMAILS=visionbase.lab@gmail.com
 ALLOWED_EMAILS=a@gmail.com,b@gmail.com
 ```
 
-### 4. Vercel 上設環境變數
+### 4. 產生 GitHub Personal Access Token
+
+讓編輯器有權限把變更 commit 回 repo。
+
+1. 去 https://github.com/settings/personal-access-tokens/new
+2. **Token name**：`linktree-editor`（或任何好認的名字）
+3. **Repository access**：**Only select repositories** → 勾 `visionbase-usc/linktree`
+4. **Permissions** → **Repository permissions** → 找到 **Contents**：選 **Read and write**
+5. **Generate token** → 複製產生的 token（`github_pat_...` 開頭）
+6. 貼到 `.env.local` 的 `GITHUB_TOKEN=`
+
+> ⚠️ Token 只會顯示一次，建議用密碼管理器存起來。過期或洩漏要重新產生。
+
+### 5. Vercel 上設環境變數
 
 部署到 Vercel 後，在 Vercel project 的 **Settings → Environment Variables** 加：
 - `AUTH_SECRET`
 - `AUTH_GOOGLE_ID`
 - `AUTH_GOOGLE_SECRET`
 - `ALLOWED_EMAILS`
+- `GITHUB_TOKEN`
 
 設完點 Redeploy。
 
@@ -148,11 +168,17 @@ linktree/
 │   ├── app/
 │   │   ├── layout.tsx              字型 + metadata + OG tags
 │   │   ├── globals.css             VB 色彩 token、Tailwind 主題
-│   │   ├── page.tsx                公開 linktree（LINKS 陣列在這）
-│   │   ├── actions.ts              Server Actions（登入 / 登出）
+│   │   ├── page.tsx                公開 linktree（讀 src/data/links.json）
+│   │   ├── actions.ts              Server Actions（登入 / 登出 / 存連結）
 │   │   ├── login/page.tsx          登入頁
-│   │   ├── members/page.tsx        會員區（MEMBER_LINKS 陣列在這）
+│   │   ├── members/page.tsx        編輯器頁（登入後可加減連結）
 │   │   └── api/auth/[...nextauth]/route.ts   Auth.js handlers
+│   ├── components/
+│   │   └── LinksEditor.tsx         編輯器 UI（client component）
+│   ├── data/
+│   │   └── links.json              ⭐ 連結資料來源
+│   ├── lib/
+│   │   └── links-store.ts          讀寫連結（讀檔 + GitHub API commit）
 │   ├── auth.ts                     Auth.js 設定（Google provider + 白名單）
 │   └── proxy.ts                    保護 /members/* 路由（Next.js 16 新名 = middleware）
 ├── public/
