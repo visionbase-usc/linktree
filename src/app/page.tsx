@@ -1,65 +1,113 @@
 import Image from "next/image";
 
-export default function Home() {
+type LinkItem = {
+  label: string;
+  sublabel?: string;
+  href: string;
+  external?: boolean;
+};
+
+// TODO: 編輯這些連結。可以隨時新增 / 刪除 / 改順序。
+// 改完 push 到 main 分支 → Vercel 自動重新部署。
+const LINKS: LinkItem[] = [
+  {
+    label: "Official Website",
+    sublabel: "對外形象官網（建置中）",
+    href: "https://github.com/visionbase-usc/VBwebsite",
+    external: true,
+  },
+  {
+    label: "GitHub",
+    sublabel: "github.com/visionbase-usc",
+    href: "https://github.com/visionbase-usc",
+    external: true,
+  },
+  {
+    label: "Instagram",
+    sublabel: "@visionbase.usc",
+    href: "https://instagram.com/",
+    external: true,
+  },
+  {
+    label: "Discord",
+    sublabel: "實驗室內部群組",
+    href: "https://discord.com/",
+    external: true,
+  },
+  {
+    label: "Email",
+    sublabel: "visionbase@usc.edu.tw",
+    href: "mailto:visionbase@usc.edu.tw",
+  },
+];
+
+export default function Page() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col px-6 py-16 sm:py-24">
+      {/* Header */}
+      <header className="flex flex-col items-center gap-6 text-center">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="/logo_white_on_black.png"
+          alt="VISION BASE"
+          width={300}
+          height={137}
           priority
+          className="h-auto w-56 sm:w-64"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            VISION BASE Lab
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-sm text-vb-muted">
+            實踐大學設計學院｜College of Design, Shih Chien University
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        <p className="max-w-xs text-balance text-sm leading-relaxed text-vb-muted">
+          Digital Twin × Physical AI
+          <br />
+          研究與設計實踐
+        </p>
+      </header>
+
+      {/* Hairline divider */}
+      <hr className="my-12 border-vb-hairline" />
+
+      {/* Links */}
+      <nav aria-label="Links" className="flex flex-col gap-3">
+        {LINKS.map((link) => (
+          <LinkRow key={link.label} {...link} />
+        ))}
+      </nav>
+
+      {/* Footer */}
+      <footer className="mt-auto pt-16 text-center text-xs text-vb-muted">
+        <p>© {new Date().getFullYear()} VISION BASE Lab</p>
+        <p className="mt-1">College of Design, Shih Chien University</p>
+      </footer>
+    </main>
+  );
+}
+
+function LinkRow({ label, sublabel, href, external }: LinkItem) {
+  return (
+    <a
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      className="group flex items-center justify-between rounded-md border border-vb-hairline bg-vb-card px-5 py-4 transition-colors hover:border-vb-white hover:bg-vb-card-alt focus-visible:border-vb-white focus-visible:outline-none"
+    >
+      <div className="flex flex-col">
+        <span className="text-base font-medium tracking-tight">{label}</span>
+        {sublabel ? (
+          <span className="mt-0.5 text-xs text-vb-muted">{sublabel}</span>
+        ) : null}
+      </div>
+      <span
+        aria-hidden
+        className="text-vb-muted transition-transform group-hover:translate-x-0.5 group-hover:text-vb-white"
+      >
+        →
+      </span>
+    </a>
   );
 }

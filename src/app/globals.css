@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
+/* VISION BASE brand tokens (from brand_system.md) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --vb-black: #0F0F0F;
+  --vb-white: #FFFFFF;
+  --vb-card: #1A1A1A;
+  --vb-card-alt: #151515;
+  --vb-hairline: #2A2A2A;
+  --vb-muted: #8A8A8A;
+  /* Accent palette — used sparingly */
+  --vb-pink: #F21847;
+  --vb-blue: #3DA1D3;
+  --vb-orange: #F96419;
+  --vb-yellow: #E6E143;
+  --vb-purple: #5F4ADD;
+  --vb-green: #6AD868;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-vb-black: var(--vb-black);
+  --color-vb-white: var(--vb-white);
+  --color-vb-card: var(--vb-card);
+  --color-vb-card-alt: var(--vb-card-alt);
+  --color-vb-hairline: var(--vb-hairline);
+  --color-vb-muted: var(--vb-muted);
+  --color-vb-pink: var(--vb-pink);
+  --color-vb-blue: var(--vb-blue);
+  --color-vb-orange: var(--vb-orange);
+  --color-vb-yellow: var(--vb-yellow);
+  --color-vb-purple: var(--vb-purple);
+  --color-vb-green: var(--vb-green);
+  --font-sans: var(--font-inter), "Avenir Next", "Avenir",
+    var(--font-noto-tc), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--vb-black);
+  color: var(--vb-white);
+  font-family: var(--font-inter), "Avenir Next", "Avenir",
+    var(--font-noto-tc), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--vb-white);
+  color: var(--vb-black);
 }
