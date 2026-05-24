@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { auth } from "@/auth";
 
 type LinkItem = {
   label: string;
@@ -30,7 +32,7 @@ const LINKS: LinkItem[] = [
   },
   {
     label: "Discord",
-    sublabel: "實驗室內部群組",
+    sublabel: "實驗室公開頻道",
     href: "https://discord.com/",
     external: true,
   },
@@ -41,9 +43,31 @@ const LINKS: LinkItem[] = [
   },
 ];
 
-export default function Page() {
+export default async function Page() {
+  const session = await auth();
+  const isMember = !!session?.user;
+
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-6 py-16 sm:py-24">
+      {/* Members entry — subtle top-right corner */}
+      <div className="absolute right-6 top-6 sm:right-8 sm:top-8">
+        {isMember ? (
+          <Link
+            href="/members"
+            className="rounded-md border border-vb-hairline px-3 py-1.5 text-xs text-vb-muted transition-colors hover:border-vb-white hover:text-vb-white"
+          >
+            Members →
+          </Link>
+        ) : (
+          <Link
+            href="/login"
+            className="rounded-md border border-vb-hairline px-3 py-1.5 text-xs text-vb-muted transition-colors hover:border-vb-white hover:text-vb-white"
+          >
+            Sign in
+          </Link>
+        )}
+      </div>
+
       {/* Header */}
       <header className="flex flex-col items-center gap-6 text-center">
         <Image
