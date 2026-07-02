@@ -1,6 +1,12 @@
 {
   "links": [
     {
+      "id": "structural-precheck",
+      "label": "Structural Pre-check",
+      "sublabel": "建築方案前期結構快速評估工具",
+      "href": "/precheck"
+    },
+    {
       "id": "official-website",
       "label": "Official Website",
       "sublabel": "對外形象官網（建置中）",

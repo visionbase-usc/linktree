@@ -48,3 +48,20 @@ body {
   background: var(--vb-white);
   color: var(--vb-black);
 }
+
+/* 列印（結構預檢報告）：反轉深色 token，改為白底黑字 */
+@media print {
+  :root {
+    --vb-black: #ffffff;
+    --vb-white: #111111;
+    --vb-card: #f4f4f4;
+    --vb-card-alt: #ffffff;
+    --vb-hairline: #cccccc;
+    --vb-muted: #555555;
+  }
+  html,
+  body {
+    background: #ffffff;
+    color: #111111;
+  }
+}

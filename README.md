@@ -3,6 +3,7 @@
 VISION BASE Lab 的對外連結首頁 + 線上編輯器。
 
 - **`/`** — 公開 linktree（任何人都看得到，從 `src/data/links.json` 讀）
+- **`/precheck`** — 結構預檢（建築方案前期結構快速評估工具，公開、純前端）
 - **`/login`** — Google 登入頁
 - **`/members`** — 編輯器（登入後直接加 / 刪 / 改 / 排序連結）
 
@@ -38,6 +39,25 @@ Next.js 16 + Tailwind v4 + Auth.js v5（Google provider，email 白名單）。�
 }
 ```
 `id` 任意但要唯一；`sublabel` 可省略。push 到 main → 部署。
+
+---
+
+## 結構預檢 `/precheck`
+
+建築方案前期結構快速評估工具（Web MVP）。輸入柱網、樓層、材料、懸挑與核心筒位置，即時得到：
+
+- 柱網分析（跨距、變異、轉換層風險）
+- 跨距檢查與紅黃綠橘風險分級（依 RC / 鋼構 / 木構 / 混合門檻）
+- 梁深初估（連續梁經驗比值，如 RC L/16–L/12）
+- 懸挑檢查（背跨比 1/4、1/3、1/2 分級）
+- 樓板方向判斷（單向 / 雙向、板厚粗估、無梁版可行性）
+- 側向穩定初檢（高寬比、核心筒偏心、軟弱層）
+- 材料量與碳排粗估
+- 風險分數（跨距 25 / 側向 25 / 柱網 20 / 懸挑 15 / 樓板開口 10 / 材料效率 5）
+- 報告輸出：列印 / 匯出 PDF（自動轉白底）、下載 JSON（機器可讀）
+
+全部在瀏覽器端計算（`src/lib/precheck/` 純 TS 規則引擎，無後端、無資料庫）。
+僅供方案前期評估與溝通，**不取代結構技師簽證**，頁面內含免責聲明。
 
 ---
 
@@ -172,13 +192,16 @@ linktree/
 │   │   ├── actions.ts              Server Actions（登入 / 登出 / 存連結）
 │   │   ├── login/page.tsx          登入頁
 │   │   ├── members/page.tsx        編輯器頁（登入後可加減連結）
+│   │   ├── precheck/page.tsx       結構預檢工具頁（公開）
 │   │   └── api/auth/[...nextauth]/route.ts   Auth.js handlers
 │   ├── components/
-│   │   └── LinksEditor.tsx         編輯器 UI（client component）
+│   │   ├── LinksEditor.tsx         編輯器 UI（client component）
+│   │   └── precheck/               結構預檢 UI（輸入表單 + dashboard + SVG 柱網圖）
 │   ├── data/
 │   │   └── links.json              ⭐ 連結資料來源
 │   ├── lib/
-│   │   └── links-store.ts          讀寫連結（讀檔 + GitHub API commit）
+│   │   ├── links-store.ts          讀寫連結（讀檔 + GitHub API commit）
+│   │   └── precheck/               結構預檢規則引擎（types / presets / engine，純 TS 無相依）
 │   ├── auth.ts                     Auth.js 設定（Google provider + 白名單）
 │   └── proxy.ts                    保護 /members/* 路由（Next.js 16 新名 = middleware）
 ├── public/
